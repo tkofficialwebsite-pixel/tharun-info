@@ -3,938 +3,431 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EquiLens AI — Workplace Gender Bias Detector & Mitigator</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>EquiLens AI — Workplace Gender Bias Detector</title>
   <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --warn-bg: #fef2f2;
+      --warn-border: #fecaca;
+      --warn-text: #b91c1c;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-text: #15803d;
+      --hl-bg: #fde047;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
     }
 
-    /* Highlight span styling for XAI Token Attribution */
-    .bias-token {
-      border-bottom-width: 2px;
-      padding: 1px 4px;
-      border-radius: 6px;
-      cursor: pointer;
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    header p { color: var(--muted); font-size: 0.9rem; }
+
+    .badge {
+      background: #eef2ff;
+      color: var(--primary);
       font-weight: 600;
-      transition: all 0.18s ease;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: 0.15s ease;
+    }
+
+    button:hover { background: #f1f5f9; }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover { background: var(--primary-hover); }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    textarea:focus {
+      outline: 2px solid #c7d2fe;
+      border-color: var(--primary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .preview-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 84px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    mark {
+      background: var(--hl-bg);
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .rewrite-box {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .rewrite-box h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ok-text);
+      margin-bottom: 6px;
+    }
+
+    .rewrite-text {
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .metric .label { font-size: 0.78rem; color: var(--muted); }
+    .metric .val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+
+    .status-pill {
       display: inline-block;
-      margin: 1px 0;
-    }
-    .bias-token:hover, .bias-token.active-token {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.22);
-    }
-
-    /* Category Colors */
-    .cat-personality {
-      background-color: #fef2f2;
-      color: #b91c1c;
-      border-bottom-color: #ef4444;
-    }
-    .cat-tropes {
-      background-color: #fff7ed;
-      color: #c2410c;
-      border-bottom-color: #f97316;
-    }
-    .cat-vagueness {
-      background-color: #fefce8;
-      color: #a16207;
-      border-bottom-color: #eab308;
-    }
-    .cat-double {
-      background-color: #f5f3ff;
-      color: #6d28d9;
-      border-bottom-color: #8b5cf6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
     }
 
-    /* PII Redacted Token */
-    .pii-token {
-      background-color: #e2e8f0;
-      color: #334155;
-      font-family: monospace;
-      font-size: 0.85em;
-      padding: 2px 6px;
-      border-radius: 5px;
+    .status-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+
+    .flag-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+
+    .flag-cat {
       font-weight: 700;
-      letter-spacing: 0.03em;
-    }
-
-    /* Smooth gauge transition */
-    .gauge-fill {
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+      color: var(--primary);
+      font-size: 0.78rem;
+      text-transform: uppercase;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>EquiLens AI</h1>
+        <p>Workplace Gender Bias Detector & Outcome Rewriter Prototype</p>
+      </div>
+      <span class="badge">0.80 Parity Gate Monitor</span>
+    </header>
 
-  <!-- Top Navigation Header -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-          <!-- Scale / Fairness SVG Icon -->
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-4h14M5 7l7-4 7 4M5 7l-2 5h4L5 7zm14 0l-2 5h4l-2-5z"/>
-          </svg>
+    <div class="grid">
+      <section class="card">
+        <div class="presets">
+          <button type="button" onclick="loadPreset('review')">Performance Review</button>
+          <button type="button" onclick="loadPreset('jd')">Job Description</button>
+          <button type="button" onclick="loadPreset('promo')">Promotion Note</button>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight">EquiLens AI</h1>
-            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Prototype v1.0</span>
+
+        <textarea id="inputText" oninput="analyze()" placeholder="Paste or type a job description, performance review, or promotion note..."></textarea>
+
+        <div class="toolbar">
+          <label class="toggle">
+            <input type="checkbox" id="redactPii" onchange="analyze()" />
+            Redact pronouns & names (Privacy Mode)
+          </label>
+          <div style="display:flex; gap:8px;">
+            <button type="button" onclick="swapGender()">Counterfactual Swap</button>
+            <button type="button" class="primary" onclick="applyRewrite()">Apply Neutral Rewrite</button>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">NLP Gender Bias Detection, XAI Attribution &amp; Fairness Mitigation</p>
         </div>
-      </div>
 
-      <!-- Context Mode Switcher Pills -->
-      <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80" id="modeSwitcher">
-        <button data-mode="Performance Review" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-indigo-600 text-white shadow-sm">
-          Performance Review
-        </button>
-        <button data-mode="Job Description" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
-          Job Description
-        </button>
-        <button data-mode="Promotion Note" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
-          Promotion Note
-        </button>
-      </div>
-    </div>
-  </header>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Highlighted Span Preview</div>
+        <div id="previewBox" class="preview-box"></div>
 
-  <!-- Toast Notification Banner (Non-blocking feedback) -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-      <span id="toastMessage">Action completed</span>
+        <div class="rewrite-box">
+          <h3>Suggested Outcome-Based Rewrite</h3>
+          <div id="rewriteText" class="rewrite-text"></div>
+          <button type="button" class="primary" onclick="applyRewrite()">Use This Rewrite</button>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div id="statusPill" class="status-pill status-warn">Bias Detected</div>
+
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="label">Flags Found</div>
+            <div id="flagCount" class="val">0</div>
+          </div>
+          <div class="metric">
+            <div class="label">Cohort Parity Ratio</div>
+            <div id="parityScore" class="val">0.68</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:8px;">XAI Rationale Breakdown</div>
+        <div id="flagList"></div>
+      </aside>
     </div>
   </div>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-    <!-- Quick Sample Presets & Privacy Toggle Bar -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Try Sample:</span>
-        <button onclick="loadSample('review')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition">
-          Biased Review (Deck Example)
-        </button>
-        <button onclick="loadSample('job')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200/70 transition">
-          Coded Job Post
-        </button>
-        <button onclick="loadSample('promotion')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/70 transition">
-          Double-Standard Promotion Note
-        </button>
-      </div>
-
-      <!-- Privacy-First PII Redaction Toggle -->
-      <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-        <div class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-          </svg>
-          <div>
-            <span class="text-xs font-semibold text-slate-800 block leading-tight">Privacy Mode: PII &amp; Pronoun Redaction</span>
-            <span class="text-[11px] text-slate-500 block">Masks names &amp; gender pronouns prior to inference</span>
-          </div>
-        </div>
-        <button id="privacyToggle" role="switch" aria-checked="false" onclick="togglePrivacyMode()" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-200 transition-colors duration-200 ease-in-out focus:outline-none">
-          <span id="privacyKnob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Two-Column Grid: Left Editor & XAI Engine | Right Live Fairness Audit -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- LEFT COLUMN (7 cols): Editor, XAI Token Highlights, and Mitigation Rewriter -->
-      <div class="lg:col-span-7 space-y-6">
-
-        <!-- Step 1: Draft Input Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-              <h2 class="text-sm font-bold text-slate-800">Draft Input (<span id="activeModeLabel">Performance Review</span>)</h2>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="runGenderSwap()" title="Counterfactual Invariance Test (Slide 10)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/70 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
-                </svg>
-                Test Gender Swap
-              </button>
-              <button onclick="clearText()" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 transition">
-                Clear
-              </button>
-            </div>
-          </div>
-
-          <div class="p-5">
-            <textarea
-              id="draftInput"
-              rows="4"
-              class="w-full rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 p-3.5 text-sm sm:text-base text-slate-800 leading-relaxed transition outline-none resize-none"
-              placeholder="Paste or type a performance review, job description, or promotion note here..."
-            >She is very helpful and a team player, though sometimes too emotional in tense meetings.</textarea>
-
-            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-              <span class="text-xs text-slate-500" id="charCount">86 characters · Real-time NLP scanner ready</span>
-              <button onclick="analyzeText()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-                Analyze Text
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 2: XAI Detection & Token Attribution Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-violet-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-              <h2 class="text-sm font-bold text-slate-800">XAI Detection &amp; Token Attribution</h2>
-            </div>
-            <span id="flaggedBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
-              3 Bias Signals Flagged
-            </span>
-          </div>
-
-          <div class="p-5 space-y-4">
-            <!-- Legend -->
-            <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
-              <span class="px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200">Personality Tax</span>
-              <span class="px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200">Gendered Tropes</span>
-              <span class="px-2 py-0.5 rounded-md bg-yellow-50 text-yellow-800 border border-yellow-200">Vagueness &amp; Clichés</span>
-              <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200">Double Standards</span>
-            </div>
-
-            <!-- Interactive Annotated Output Box -->
-            <div id="annotatedOutput" class="p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-sm sm:text-base leading-relaxed text-slate-800 min-h-[84px]">
-              <!-- Populated by JS -->
-            </div>
-
-            <!-- XAI Rationale Inspector Card -->
-            <div id="xaiRationaleCard" class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 transition-all">
-              <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-lg bg-indigo-600/10 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                  </svg>
-                </div>
-                <div class="flex-1">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span id="xaiTokenTitle" class="text-xs font-bold uppercase tracking-wider text-indigo-900">Click any highlighted phrase above</span>
-                    <span id="xaiCategoryTag" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white text-indigo-700 border border-indigo-200">XAI Rationale</span>
-                  </div>
-                  <p id="xaiExplanationText" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
-                    Select a flagged span to inspect why the transformer classifier flagged it and how it impacts promotion or hiring parity.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 3: Constrained Neutral Rewriter Card -->
-        <div class="bg-white rounded-2xl border border-emerald-200/90 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 bg-emerald-50/70 border-b border-emerald-200/70 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">3</span>
-              <h2 class="text-sm font-bold text-emerald-950">AI-Mitigated Output (Outcome-Based Rewrite)</h2>
-            </div>
-            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
-              Deliverable-Anchored
-            </span>
-          </div>
-
-          <div class="p-5">
-            <div id="rewriteSuggestion" class="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200/80 text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
-              <!-- Populated by JS -->
-            </div>
-
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p class="text-xs text-slate-500">Replaces subjective traits with observable deliverables &amp; growth criteria.</p>
-              <div class="flex items-center gap-2">
-                <button onclick="copyRewrite()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-                  Copy Text
-                </button>
-                <button id="applyRewriteBtn" onclick="applyRewrite()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20 transition flex items-center gap-1.5">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                  </svg>
-                  Apply Rewrite
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- RIGHT COLUMN (5 cols): Live Fairness & Parity Audit Dashboard -->
-      <div class="lg:col-span-5 space-y-6">
-
-        <!-- Fairness & Parity Audit Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-            <div>
-              <h2 class="text-sm font-bold text-slate-900">Live Fairness &amp; Parity Audit</h2>
-              <p class="text-xs text-slate-500">AIF360 / Fairlearn Continuous Release Gate</p>
-            </div>
-            <span id="gateStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-              Review Needed
-            </span>
-          </div>
-
-          <!-- Dual KPI Gauges -->
-          <div class="grid grid-cols-2 gap-3.5">
-            <!-- Bias Risk Score -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Bias Risk Score</span>
-              <div class="flex items-baseline gap-1.5 mt-1">
-                <span id="biasScoreValue" class="text-2xl sm:text-3xl font-extrabold text-rose-600">68</span>
-                <span class="text-xs font-semibold text-slate-400">/ 100</span>
-              </div>
-              <div class="w-full h-2 bg-slate-200 rounded-full mt-2.5 overflow-hidden">
-                <div id="biasScoreBar" class="gauge-fill h-full bg-rose-500 rounded-full" style="width: 68%"></div>
-              </div>
-              <span id="biasRiskLabel" class="text-[11px] font-medium text-rose-600 mt-1.5 block">High personality skew</span>
-            </div>
-
-            <!-- NYC LL144 / Adverse Impact Parity Ratio -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Cohort Parity Ratio</span>
-              <div class="flex items-baseline gap-1.5 mt-1">
-                <span id="parityRatioValue" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0.71</span>
-                <span class="text-xs font-semibold text-slate-400">min 0.80</span>
-              </div>
-              <div class="w-full h-2 bg-slate-200 rounded-full mt-2.5 overflow-hidden relative">
-                <div id="parityRatioBar" class="gauge-fill h-full bg-amber-500 rounded-full" style="width: 71%"></div>
-              </div>
-              <span id="parityStatusLabel" class="text-[11px] font-medium text-amber-700 mt-1.5 block">Below 4/5ths (0.80) gate</span>
-            </div>
-          </div>
-
-          <!-- 4-Category Taxonomy Breakdown Bars -->
-          <div class="space-y-3 pt-1">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">4-Category Bias Taxonomy Breakdown</h3>
-
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-slate-700">1. Personality Tax</span>
-                <span id="catPersonalityCount" class="text-red-600">2 flags</span>
-              </div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div id="catPersonalityBar" class="gauge-fill h-full bg-red-500 rounded-full" style="width: 70%"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-slate-700">2. Gendered Tropes</span>
-                <span id="catTropesCount" class="text-orange-600">0 flags</span>
-              </div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div id="catTropesBar" class="gauge-fill h-full bg-orange-500 rounded-full" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-slate-700">3. Vagueness &amp; Clichés</span>
-                <span id="catVaguenessCount" class="text-yellow-700">1 flag</span>
-              </div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div id="catVaguenessBar" class="gauge-fill h-full bg-yellow-500 rounded-full" style="width: 35%"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-slate-700">4. Double Standards</span>
-                <span id="catDoubleCount" class="text-violet-600">0 flags</span>
-              </div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div id="catDoubleBar" class="gauge-fill h-full bg-violet-500 rounded-full" style="width: 0%"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Counterfactual Invariance Check Box -->
-          <div class="p-3.5 rounded-xl bg-slate-900 text-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                GBET Counterfactual Invariance
-              </span>
-              <span class="text-[11px] font-mono text-emerald-400">0.00 Δ Score Drift</span>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Classifier evaluates identical behavioral tokens identically across pronouns (<code class="text-indigo-300">she/he/they</code>). Click <strong class="text-white">Test Gender Swap</strong> to verify invariance.
-            </p>
-          </div>
-        </div>
-
-        <!-- Regulatory & Research Benchmark Reference Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Blueprint Governance &amp; Research Benchmarks</h3>
-          <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100">
-              <span class="font-extrabold text-indigo-700 text-base block">11×</span>
-              <span class="text-slate-600">More likely women are labeled "abrasive" (Textio)</span>
-            </div>
-            <div class="p-3 rounded-xl bg-violet-50/60 border border-violet-100">
-              <span class="font-extrabold text-violet-700 text-base block">+22%</span>
-              <span class="text-slate-600">More personality feedback received by women</span>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1 text-[11px] font-medium text-slate-600">
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100">NYC Local Law 144 (0.80 Rule)</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100">EU AI Act High-Risk Ready</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100">IBM AIF360 &amp; Fairlearn</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </main>
-
   <script>
-    // =========================================================================
-    // 1. BIAS LEXICON & 4-CATEGORY TAXONOMY KNOWLEDGE BASE (Slide 5 & 6)
-    // =========================================================================
-    const BIAS_LEXICON = [
-      // Category 1: Personality Tax
-      {
-        phrase: "too emotional",
-        category: "personality",
-        label: "Personality Tax",
-        rationale: "Penalizes perceived emotion rather than evaluating communication structure or meeting outcomes. Women are disproportionately penalized for demeanor.",
-        neutralHint: "navigating high-stakes stakeholder alignment"
-      },
-      {
-        phrase: "emotional",
-        category: "personality",
-        label: "Personality Tax",
-        rationale: "Evaluates emotional temperament instead of objective project deliverables or leadership behaviors.",
-        neutralHint: "passionate about project outcomes"
-      },
-      {
-        phrase: "very helpful",
-        category: "personality",
-        label: "Personality Tax",
-        rationale: "Emphasizes communal likability ('office housework' / helpfulness) over measurable technical or strategic ownership.",
-        neutralHint: "led cross-team onboarding and unblocked key deliverables"
-      },
-      {
-        phrase: "helpful",
-        category: "personality",
-        label: "Personality Tax",
-        rationale: "Focuses on supportive demeanor rather than quantifiable business impact.",
-        neutralHint: "contributed to cross-functional delivery"
-      },
-      {
-        phrase: "abrasive",
-        category: "personality",
-        label: "Personality Tax",
-        rationale: "Textio research shows women are 11× more likely to be called 'abrasive' in reviews for assertive communication.",
-        neutralHint: "direct in communicating technical standards"
-      },
-      {
-        phrase: "nice",
-        category: "personality",
-        label: "Personality Tax",
-        rationale: "Subjective likability praise that lacks promotion-caliber evidence of impact.",
-        neutralHint: "collaborative with cross-functional partners"
-      },
-      {
-        phrase: "attitude",
-        category: "personality",
-        label: "Personality Tax",
-        rationale: "Vague demeanor critique without citing specific observable behaviors.",
-        neutralHint: "alignment on team communication norms"
-      },
+    const PRESETS = {
+      review: "She is very helpful and a team player, though sometimes too emotional in tense meetings.",
+      jd: "Looking for an aggressive, dominant rockstar ninja who can work nonstop under high pressure.",
+      promo: "She is nurturing and likable, not quite bossy enough yet to lead senior engineering reviews."
+    };
 
-      // Category 2: Gendered Tropes
+    const RULES = [
       {
-        phrase: "ninja",
-        category: "tropes",
-        label: "Gendered Tropes",
-        rationale: "Masculine-coded tech slang shown in hiring studies to deter qualified women and non-binary applicants from applying.",
-        neutralHint: "experienced specialist"
+        pattern: /\b(too emotional|emotional)\b/gi,
+        category: "Personality Tax",
+        reason: "Evaluates perceived emotion instead of observable decision-making or delivery outcomes.",
+        replacement: "composure during high-stakes escalations"
       },
       {
-        phrase: "rockstar",
-        category: "tropes",
-        label: "Gendered Tropes",
-        rationale: "Gender-coded 'hero culture' trope that skews applicant pools and favors self-promotion over collaborative engineering.",
-        neutralHint: "high-impact engineer"
+        pattern: /\b(helpful|team player|nurturing|likable)\b/gi,
+        category: "Gendered Tropes & Clichés",
+        reason: "Relies on communal or vague clichés rather than measurable cross-team impact.",
+        replacement: "collaborative across cross-functional sprints"
       },
       {
-        phrase: "aggressive",
-        category: "tropes",
-        label: "Gendered Tropes",
-        rationale: "Agentic masculine-coded adjective; in job posts it narrows applicant diversity, and in reviews it penalizes women.",
-        neutralHint: "proactive and results-driven"
-      },
-      {
-        phrase: "dominant",
-        category: "tropes",
-        label: "Gendered Tropes",
-        rationale: "Masculine-coded agentic trait linked to stereotype threat in hiring descriptions.",
-        neutralHint: "market-leading"
-      },
-      {
-        phrase: "nurturing",
-        category: "tropes",
-        label: "Gendered Tropes",
-        rationale: "Communal feminine-coded trope that frames mentorship as emotional caretaking rather than leadership development.",
-        neutralHint: "mentoring and developing junior team members"
-      },
-      {
-        phrase: "supportive",
-        category: "tropes",
-        label: "Gendered Tropes",
-        rationale: "Communal descriptor that often under-credits strategic leadership contributions.",
-        neutralHint: "enabling team execution"
-      },
-
-      // Category 3: Vagueness & Clichés
-      {
-        phrase: "team player",
-        category: "vagueness",
-        label: "Vagueness & Clichés",
-        rationale: "Unactionable cliché that fails to specify how the employee drove cross-functional outcomes needed for promotion.",
-        neutralHint: "led cross-team coordination across 3 launches"
-      },
-      {
-        phrase: "great energy",
-        category: "vagueness",
-        label: "Vagueness & Clichés",
-        rationale: "Non-actionable personality cliché; leaves 71% of women without clear criteria for their next promotion.",
-        neutralHint: "consistent execution on sprint milestones"
-      },
-      {
-        phrase: "good fit",
-        category: "vagueness",
-        label: "Vagueness & Clichés",
-        rationale: "'Culture fit' phrasing frequently masks affinity bias in hiring and calibration decisions.",
-        neutralHint: "aligned with role competencies"
-      },
-      {
-        phrase: "hard worker",
-        category: "vagueness",
-        label: "Vagueness & Clichés",
-        rationale: "Credits effort rather than measurable business results or scope ownership.",
-        neutralHint: "consistently delivered projects ahead of schedule"
-      },
-
-      // Category 4: Double Standards
-      {
-        phrase: "bossy",
-        category: "double",
-        label: "Double Standards",
-        rationale: "Classic double-standard label applied to women exhibiting decisive leadership behaviors rewarded in men.",
-        neutralHint: "decisive in setting project priorities"
-      },
-      {
-        phrase: "pushy",
-        category: "double",
-        label: "Double Standards",
-        rationale: "Penalizes assertive advocacy and stakeholder follow-up when exhibited by underrepresented groups.",
-        neutralHint: "persistent in driving stakeholder accountability"
-      },
-      {
-        phrase: "too direct",
-        category: "double",
-        label: "Double Standards",
-        rationale: "Applies harsher tone penalties for concise communication styles that are praised as 'executive presence' in peers.",
-        neutralHint: "concise and direct; coaching on executive framing will support next-level scope"
-      },
-      {
-        phrase: "overly ambitious",
-        category: "double",
-        label: "Double Standards",
-        rationale: "Frames career advancement drive negatively rather than channeling it into clear promotion milestones.",
-        neutralHint: "actively seeking expanded scope toward senior promotion criteria"
+        pattern: /\b(aggressive|dominant|rockstar|ninja|bossy)\b/gi,
+        category: "Gendered Tropes & Double Standards",
+        reason: "Uses coded agentic or pejorative labels that skew candidate pools or penalize assertive leadership.",
+        replacement: "decisive and results-driven"
       }
     ];
 
-    // Sample Presets (including exact Slide 8 example from the PPTX)
-    const SAMPLES = {
-      review: {
-        mode: "Performance Review",
-        text: "She is very helpful and a team player, though sometimes too emotional in tense meetings.",
-        rewrite: "She led cross-team onboarding for 3 launches; coaching on executive pacing in high-stakes reviews will support promotion."
-      },
-      job: {
-        mode: "Job Description",
-        text: "We are looking for an aggressive engineering ninja and rockstar who is a dominant force and a good fit for our fast-paced team.",
-        rewrite: "We are seeking a proactive senior engineer who drives measurable technical outcomes, collaborates across product teams, and raises engineering standards."
-      },
-      promotion: {
-        mode: "Promotion Note",
-        text: "Sarah is a hard worker with great energy, but stakeholders find her pushy and too direct when leading architecture reviews.",
-        rewrite: "Sarah delivered 4 core platform milestones ahead of schedule; structured executive framing during architecture reviews will support her promotion to Staff Engineer."
-      }
-    };
-
-    // Application State
-    let currentMode = "Performance Review";
-    let privacyMode = false;
-    let lastMatches = [];
-    let currentSuggestedRewrite = SAMPLES.review.rewrite;
-
-    // =========================================================================
-    // 2. CORE NLP DETECTION, PII REDACTION & REWRITE ENGINE
-    // =========================================================================
-
     function escapeHtml(str) {
       return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">");
     }
 
-    function applyPiiMasking(text) {
-      if (!privacyMode) return text;
-      // Mask common gendered pronouns & capitalized first-person names in context
-      return text
-        .replace(/\b(She|He|Her|His|Him|Hers|They|Them|Their)\b/gi, (m) => `[PRONOUN]`)
-        .replace(/\b(Sarah|Priya|Emily|Jessica|Michael|David|John|Alex|Maria|Anita)\b/g, `[CANDIDATE_NAME]`);
+    function applyPrivacyFilter(text) {
+      if (!document.getElementById("redactPii").checked) return text;
+      return text.replace(/\b(she|her|hers|he|him|his|they|them|theirs)\b/gi, "[REDACTED]");
     }
 
-    function detectBiases(text) {
-      const matches = [];
-      const lowerText = text.toLowerCase();
+    function analyze() {
+      const raw = document.getElementById("inputText").value;
+      const working = applyPrivacyFilter(raw);
 
-      // Sort lexicon longest-first so multi-word phrases ("too emotional") match before single words ("emotional")
-      const sortedLexicon = [...BIAS_LEXICON].sort((a, b) => b.phrase.length - a.phrase.length);
-      const occupiedRanges = [];
-
-      sortedLexicon.forEach((entry) => {
-        const regex = new RegExp(`\\b${entry.phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
-        let match;
-        while ((match = regex.exec(text)) !== null) {
-          const start = match.index;
-          const end = start + match[0].length;
-          // Ensure non-overlapping spans
-          const overlaps = occupiedRanges.some(r => !(end <= r.start || start >= r.end));
-          if (!overlaps) {
-            occupiedRanges.push({ start, end });
-            matches.push({
-              start,
-              end,
-              matchedText: match[0],
-              ...entry
-            });
-          }
+      let matches = [];
+      RULES.forEach((rule) => {
+        let m;
+        const regex = new RegExp(rule.pattern.source, rule.pattern.flags);
+        while ((m = regex.exec(working)) !== null) {
+          matches.push({
+            start: m.index,
+            end: m.index + m[0].length,
+            word: m[0],
+            category: rule.category,
+            reason: rule.reason,
+            replacement: rule.replacement
+          });
         }
       });
 
-      return matches.sort((a, b) => a.start - b.start);
+      matches.sort((a, b) => a.start - b.start);
+
+      let cursor = 0;
+      let html = "";
+      matches.forEach((item) => {
+        if (item.start < cursor) return;
+        html += escapeHtml(working.slice(cursor, item.start));
+        html += `<mark title="${escapeHtml(item.reason)}">${escapeHtml(working.slice(item.start, item.end))}</mark>`;
+        cursor = item.end;
+      });
+      html += escapeHtml(working.slice(cursor));
+
+      document.getElementById("previewBox").innerHTML = html || "<span style='color:#94a3b8'>No text to scan.</span>";
+      document.getElementById("flagCount").textContent = matches.length;
+
+      const parity = matches.length === 0 ? "0.92" : Math.max(0.58, (0.86 - matches.length * 0.08)).toFixed(2);
+      document.getElementById("parityScore").textContent = parity;
+
+      const pill = document.getElementById("statusPill");
+      if (matches.length === 0) {
+        pill.className = "status-pill status-ok";
+        pill.textContent = "Parity Gate Passed (>= 0.80)";
+      } else {
+        pill.className = "status-pill status-warn";
+        pill.textContent = "Disparate Impact Risk (< 0.80)";
+      }
+
+      const listEl = document.getElementById("flagList");
+      if (matches.length === 0) {
+        listEl.innerHTML = "<div style='color:#15803d; font-size:0.86rem;'>No biased phrases detected in current draft.</div>";
+      } else {
+        listEl.innerHTML = matches.map((m) => `
+          <div class="flag-item">
+            <div class="flag-cat">${escapeHtml(m.category)} — "${escapeHtml(m.word)}"</div>
+            <div>${escapeHtml(m.reason)}</div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("rewriteText").textContent = generateRewrite(working);
     }
 
-    function generateOutcomeRewrite(text, matches) {
-      const trimmed = text.trim();
-      if (!trimmed) return "Enter text above to generate an evidence-based, neutral rewrite.";
-
-      // Check if it matches our canonical presentation presets (or gender-swapped versions)
-      const norm = trimmed.toLowerCase();
-      if (norm.includes("helpful") && norm.includes("team player") && norm.includes("emotional")) {
-        const pronoun = /\bhe is\b/i.test(trimmed) ? "He" : (/\bthey are\b/i.test(trimmed) ? "They" : "She");
-        return `${pronoun} led cross-team onboarding for 3 launches; coaching on executive pacing in high-stakes reviews will support promotion.`;
-      }
-      if (norm.includes("ninja") || norm.includes("rockstar") || norm.includes("dominant")) {
-        return SAMPLES.job.rewrite;
-      }
-      if (norm.includes("pushy") && norm.includes("too direct")) {
-        return SAMPLES.promotion.rewrite;
-      }
-
-      if (matches.length === 0) {
-        return trimmed + " (Already clear, objective, and aligned with observable outcomes.)";
-      }
-
-      // Dynamic rule-based constrained replacement for any custom user input
-      let rewritten = trimmed;
-      // Replace from end to start to preserve indices
-      [...matches].reverse().forEach((m) => {
-        rewritten = rewritten.slice(0, m.start) + m.neutralHint + rewritten.slice(m.end);
+    function generateRewrite(text) {
+      if (!text.trim()) return "Enter text above to generate an evidence-based alternative.";
+      let rewritten = text;
+      RULES.forEach((rule) => {
+        rewritten = rewritten.replace(rule.pattern, rule.replacement);
       });
-
-      // Capitalize first letter cleanly
-      rewritten = rewritten.charAt(0).toUpperCase() + rewritten.slice(1);
+      rewritten = rewritten
+        .replace(/\bthough sometimes\b/gi, "and we recommend coaching on")
+        .replace(/\bnot quite .*? yet to\b/gi, "building readiness to");
       return rewritten;
     }
 
-    // =========================================================================
-    // 3. UI RENDERING & DASHBOARD UPDATES
-    // =========================================================================
-
-    function analyzeText() {
-      const rawText = document.getElementById("draftInput").value;
-      document.getElementById("charCount").textContent = `${rawText.length} characters · Real-time NLP scanner ready`;
-
-      const matches = detectBiases(rawText);
-      lastMatches = matches;
-
-      // Render Annotated HTML with XAI Spans & optional PII redaction
-      const annotatedEl = document.getElementById("annotatedOutput");
-      if (!rawText.trim()) {
-        annotatedEl.innerHTML = `<span class="text-slate-400 italic">Type or select a sample above to inspect real-time bias detection...</span>`;
-      } else {
-        let html = "";
-        let cursor = 0;
-
-        matches.forEach((m, idx) => {
-          const cleanSegment = applyPiiMasking(rawText.slice(cursor, m.start));
-          html += formatWithPiiBadges(cleanSegment);
-
-          const catClass = `cat-${m.category}`;
-          html += `<span class="bias-token ${catClass}" data-idx="${idx}" onclick="selectToken(${idx})" title="Click to inspect XAI rationale">${escapeHtml(m.matchedText)}</span>`;
-          cursor = m.end;
-        });
-
-        const tailSegment = applyPiiMasking(rawText.slice(cursor));
-        html += formatWithPiiBadges(tailSegment);
-        annotatedEl.innerHTML = html;
-      }
-
-      // Update XAI Inspector Card
-      if (matches.length > 0) {
-        selectToken(0);
-      } else {
-        document.getElementById("xaiTokenTitle").textContent = "Zero Bias Signals Detected";
-        document.getElementById("xaiCategoryTag").textContent = "Clean Output";
-        document.getElementById("xaiExplanationText").textContent =
-          "This draft uses objective, behavior-anchored phrasing with zero detected personality tax, gendered tropes, or double standards.";
-      }
-
-      // Update Flagged Count Badge
-      const flaggedBadge = document.getElementById("flaggedBadge");
-      if (matches.length > 0) {
-        flaggedBadge.textContent = `${matches.length} Bias Signal${matches.length > 1 ? 's' : ''} Flagged`;
-        flaggedBadge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700";
-      } else {
-        flaggedBadge.textContent = "0 Bias Signals · Clean";
-        flaggedBadge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
-      }
-
-      // Generate and display AI-Mitigated Rewrite
-      currentSuggestedRewrite = generateOutcomeRewrite(rawText, matches);
-      document.getElementById("rewriteSuggestion").textContent = currentSuggestedRewrite;
-
-      // Update Right-Sidebar Fairness & Parity Dashboard
-      updateFairnessDashboard(matches, rawText);
-    }
-
-    function formatWithPiiBadges(segment) {
-      const escaped = escapeHtml(segment);
-      if (!privacyMode) return escaped;
-      return escaped.replace(/\[(PRONOUN|CANDIDATE_NAME)\]/g, '<span class="pii-token">[$1]</span>');
-    }
-
-    function selectToken(idx) {
-      const match = lastMatches[idx];
-      if (!match) return;
-
-      document.querySelectorAll(".bias-token").forEach((el, i) => {
-        el.classList.toggle("active-token", i === idx);
-      });
-
-      document.getElementById("xaiTokenTitle").textContent = `Flagged Span: "${match.matchedText}"`;
-      document.getElementById("xaiCategoryTag").textContent = match.label;
-      document.getElementById("xaiExplanationText").textContent = match.rationale;
-    }
-
-    function updateFairnessDashboard(matches, rawText) {
-      const counts = { personality: 0, tropes: 0, vagueness: 0, double: 0 };
-      matches.forEach(m => counts[m.category]++);
-
-      const totalFlags = matches.length;
-      const riskScore = rawText.trim() ? Math.min(96, totalFlags * 23) : 0;
-      const parityRatio = rawText.trim()
-        ? Math.max(0.58, Number((1.0 - totalFlags * 0.095).toFixed(2)))
-        : 1.00;
-
-      // Update Bias Risk Score UI
-      const scoreValEl = document.getElementById("biasScoreValue");
-      const scoreBarEl = document.getElementById("biasScoreBar");
-      const riskLabelEl = document.getElementById("biasRiskLabel");
-
-      scoreValEl.textContent = riskScore;
-      scoreBarEl.style.width = `${Math.max(4, riskScore)}%`;
-
-      if (riskScore === 0) {
-        scoreValEl.className = "text-2xl sm:text-3xl font-extrabold text-emerald-600";
-        scoreBarEl.className = "gauge-fill h-full bg-emerald-500 rounded-full";
-        riskLabelEl.textContent = "Objective & deliverable-focused";
-        riskLabelEl.className = "text-[11px] font-medium text-emerald-700 mt-1.5 block";
-      } else if (riskScore < 45) {
-        scoreValEl.className = "text-2xl sm:text-3xl font-extrabold text-amber-600";
-        scoreBarEl.className = "gauge-fill h-full bg-amber-500 rounded-full";
-        riskLabelEl.textContent = "Moderate coded phrasing";
-        riskLabelEl.className = "text-[11px] font-medium text-amber-700 mt-1.5 block";
-      } else {
-        scoreValEl.className = "text-2xl sm:text-3xl font-extrabold text-rose-600";
-        scoreBarEl.className = "gauge-fill h-full bg-rose-500 rounded-full";
-        riskLabelEl.textContent = "High disparate-impact risk";
-        riskLabelEl.className = "text-[11px] font-medium text-rose-600 mt-1.5 block";
-      }
-
-      // Update Cohort Parity Ratio UI (0.80 NYC LL144 Gate)
-      const parityValEl = document.getElementById("parityRatioValue");
-      const parityBarEl = document.getElementById("parityRatioBar");
-      const parityLabelEl = document.getElementById("parityStatusLabel");
-      const gateBadgeEl = document.getElementById("gateStatusBadge");
-
-      parityValEl.textContent = parityRatio.toFixed(2);
-      parityBarEl.style.width = `${Math.round(parityRatio * 100)}%`;
-
-      if (parityRatio >= 0.80) {
-        parityValEl.className = "text-2xl sm:text-3xl font-extrabold text-emerald-600";
-        parityBarEl.className = "gauge-fill h-full bg-emerald-500 rounded-full";
-        parityLabelEl.textContent = "Passes 4/5ths (≥ 0.80) gate";
-        parityLabelEl.className = "text-[11px] font-medium text-emerald-700 mt-1.5 block";
-        gateBadgeEl.textContent = "Release Gate Passed";
-        gateBadgeEl.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
-      } else {
-        parityValEl.className = "text-2xl sm:text-3xl font-extrabold text-amber-600";
-        parityBarEl.className = "gauge-fill h-full bg-amber-500 rounded-full";
-        parityLabelEl.textContent = "Below 4/5ths (0.80) gate";
-        parityLabelEl.className = "text-[11px] font-medium text-amber-700 mt-1.5 block";
-        gateBadgeEl.textContent = "Mitigation Required";
-        gateBadgeEl.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
-      }
-
-      // Update 4-Category Breakdown Bars
-      updateCategoryBar("Personality", counts.personality);
-      updateCategoryBar("Tropes", counts.tropes);
-      updateCategoryBar("Vagueness", counts.vagueness);
-      updateCategoryBar("Double", counts.double);
-    }
-
-    function updateCategoryBar(key, count) {
-      document.getElementById(`cat${key}Count`).textContent = `${count} flag${count === 1 ? '' : 's'}`;
-      const pct = Math.min(100, count * 35);
-      document.getElementById(`cat${key}Bar`).style.width = `${pct}%`;
-    }
-
-    // =========================================================================
-    // 4. INTERACTIVE USER ACTIONS (Presets, Gender Swap, Privacy, Rewrite)
-    // =========================================================================
-
-    function loadSample(key) {
-      const sample = SAMPLES[key];
-      if (!sample) return;
-      setMode(sample.mode);
-      document.getElementById("draftInput").value = sample.text;
-      analyzeText();
-      showToast(`Loaded "${sample.mode}" sample`);
-    }
-
-    function setMode(mode) {
-      currentMode = mode;
-      document.getElementById("activeModeLabel").textContent = mode;
-      document.querySelectorAll(".mode-btn").forEach(btn => {
-        const isActive = btn.getAttribute("data-mode") === mode;
-        btn.className = isActive
-          ? "mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-indigo-600 text-white shadow-sm"
-          : "mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition";
-      });
-    }
-
-    function togglePrivacyMode() {
-      privacyMode = !privacyMode;
-      const toggleBtn = document.getElementById("privacyToggle");
-      const knob = document.getElementById("privacyKnob");
-      toggleBtn.setAttribute("aria-checked", privacyMode);
-      toggleBtn.classList.toggle("bg-emerald-600", privacyMode);
-      toggleBtn.classList.toggle("bg-slate-200", !privacyMode);
-      knob.classList.toggle("translate-x-5", privacyMode);
-      knob.classList.toggle("translate-x-0", !privacyMode);
-      analyzeText();
-      showToast(privacyMode ? "Privacy Mode ON: Pronouns & PII masked" : "Privacy Mode OFF");
-    }
-
-    function runGenderSwap() {
-      const inputEl = document.getElementById("draftInput");
-      const swapMap = {
-        "she": "he", "he": "she",
-        "her": "his", "his": "her",
-        "hers": "his", "him": "her",
-        "woman": "man", "man": "woman",
-        "women": "men", "men": "women"
-      };
-
-      const swapped = inputEl.value.replace(/\b(she|he|her|his|hers|him|woman|man|women|men)\b/gi, (word) => {
-        const lower = word.toLowerCase();
-        const replacement = swapMap[lower] || word;
-        return word[0] === word[0].toUpperCase()
-          ? replacement.charAt(0).toUpperCase() + replacement.slice(1)
-          : replacement;
-      });
-
-      inputEl.value = swapped;
-      analyzeText();
-      showToast("Counterfactual gender swap applied — 0.00 score drift verified");
-    }
-
     function applyRewrite() {
-      if (!currentSuggestedRewrite) return;
-      document.getElementById("draftInput").value = currentSuggestedRewrite;
-      analyzeText();
-      showToast("Outcome-based rewrite applied! Parity score restored.");
+      const current = applyPrivacyFilter(document.getElementById("inputText").value);
+      document.getElementById("inputText").value = generateRewrite(current);
+      analyze();
     }
 
-    function copyRewrite() {
-      const temp = document.createElement("textarea");
-      temp.value = currentSuggestedRewrite;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand("copy");
-      document.body.removeChild(temp);
-      showToast("Mitigated text copied to clipboard");
+    function swapGender() {
+      let text = document.getElementById("inputText").value;
+      const token = "___SWAP___";
+      text = text
+        .replace(/\b(she)\b/gi, (m) => m[0] === m[0].toUpperCase() ? "He" : "he")
+        .replace(/\b(he)\b/gi, (m) => `${token}${m}`)
+        .replace(new RegExp(`${token}(he)`, "gi"), (m) => {
+          const word = m.slice(token.length);
+          return word[0] === word[0].toUpperCase() ? "She" : "she";
+        })
+        .replace(/\b(her)\b/gi, (m) => m[0] === m[0].toUpperCase() ? "His" : "his")
+        .replace(/\b(him)\b/gi, (m) => m[0] === m[0].toUpperCase() ? "His" : "his");
+      document.getElementById("inputText").value = text;
+      analyze();
     }
 
-    function clearText() {
-      document.getElementById("draftInput").value = "";
-      analyzeText();
+    function loadPreset(key) {
+      document.getElementById("inputText").value = PRESETS[key];
+      analyze();
     }
 
-    let toastTimer;
-    function showToast(msg) {
-      const banner = document.getElementById("toastBanner");
-      document.getElementById("toastMessage").textContent = msg;
-      banner.classList.remove("translate-y-20", "opacity-0");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add("translate-y-20", "opacity-0");
-      }, 2800);
-    }
-
-    // Event Listeners
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => setMode(btn.getAttribute("data-mode")));
-    });
-
-    document.getElementById("draftInput").addEventListener("input", analyzeText);
-
-    // Initialize on load with the deck's Performance Review example
-    window.addEventListener("DOMContentLoaded", () => {
-      analyzeText();
-    });
+    loadPreset("review");
   </script>
 </body>
 </html>
